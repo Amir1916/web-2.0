@@ -31,8 +31,8 @@ class Appointment(models.Model):
         Patient, on_delete=models.CASCADE, related_name='appointments'
     )
     def clean(self):
-        modified_date =self._state.adding or (
-            Appointment.objects.filtre(
+        modified_date =self._state.adding or not (
+            Appointment.objects.filter(
                 pk=self.pk,appointment_date=self.appointment_date
             ).exists()
         )

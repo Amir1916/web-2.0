@@ -26,7 +26,7 @@ class Speciality(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     class Meta:
         verbose_name="Speciality"
-        verbose_name="Specialities"
+        verbose_name_plural="Specialities"
     def __str__(self):
         return self.name
 
@@ -46,7 +46,9 @@ class Doctor(User):
     )
     class Meta:
         verbose_name="Doctor"
-        verbose_name="Doctors"
+        verbose_name_plural="Doctors"
+    def __str__(self):
+        return self.username
 
 
 class Patient(User):

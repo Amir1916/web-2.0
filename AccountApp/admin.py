@@ -12,12 +12,13 @@ class AppointmentStacked(admin.StackedInline):
     model=Appointment
     extra =1
 class DoctorPersoClass(admin.ModelAdmin):
-    inline=[AppointmentStacked,]
+    inlines=[AppointmentStacked,]
     def save_model(self, request, obj, form, change):
         if not change:
             obj.set_password(obj.password)
         return super().save_model(request, obj, form, change)
 class PatientPersoClass(admin.ModelAdmin):
+    inlines=[AppointmentStacked,]
    
     def save_model(self, request, obj, form, change):
         if not change:

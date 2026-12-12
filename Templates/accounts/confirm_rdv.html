@@ -1,0 +1,6 @@
+<h1>est ce que vous etes sur de  supprimer ce RDV {{object.id}}</h1>
+<form method="post">
+    {% csrf_token %}
+    {{form}}
+    <button type="submit">oui</button>
+</form>

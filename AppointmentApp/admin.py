@@ -14,13 +14,14 @@ class DateAppointmentFilter(admin.SimpleListFilter):
     def queryset(self,request,queryset):
         today=timezone.now()
         if self.value()=='today':
-            return queryset.filter(appointment_date=today)
+            return queryset.filter(appointment_date__date=timezone.localdate())
         if self.value()=='upcoming':
             return queryset.filter(appointment_date__gt=today)
         if self.value()=='week':
-            start=today - timedelta(days=today.weekday())
-            end=start + timedelta(day=6)
-            return queryset.filter(appointment_date__range=(start,end))
+            day=timezone.localdate()
+            start=day - timedelta(days=day.weekday())
+            end=start + timedelta(days=6)
+            return queryset.filter(appointment_date__date__range=(start,end))
         return queryset
 @admin.action(description="make them confirmed")
 def confirmed_appointment(model,req,queryset):
@@ -28,10 +29,10 @@ def confirmed_appointment(model,req,queryset):
 @admin.register(Appointment)
 class AppointmentAdminPers(admin.ModelAdmin):
     actions=[confirmed_appointment]
-    list_display=("reason","status","duration_minutes","appointment_date")
+    list_display=("reason","status","duration_minutes","appointment_date","doctor","patient")
     list_filter=("status","appointment_date",DateAppointmentFilter)
     list_editable=("status",)
-    serach_fields=("status","reason")
+    search_fields=("status","reason")
     ordering =("-appointment_date",)
     list_per_page = 2
     fieldsets =(

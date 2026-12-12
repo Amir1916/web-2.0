@@ -1,0 +1,74 @@
+<h1>Liste des patients
+     ------ Welcome{% if user.is_authenticated %}
+    {{ user.username }}
+     
+     <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+     </form>
+     
+     
+     {% endif %}
+</h1>
+
+
+
+<table border="1">
+
+  <thead>
+
+    <tr>
+
+      <th>#</th>
+
+      <th>Nom d'utilisateur</th>
+
+      <th>Numéro CIN</th>
+
+      <th>Téléphone</th>
+
+      <th>Actions</th>
+
+    </tr>
+
+  </thead>
+
+
+
+  <tbody>
+
+    {% for d in patients %}
+
+    <tr>
+
+      <td>{{d.id}}</td>
+
+      <td>{{ d.username }}</td>
+
+      <td>{{ d.national_id }}</td>
+
+      <td>{{ d.phone }}</td>
+
+      <td>
+        <a href="{% url 'listerendezvousByPatient' d.id %}">Voir les rendez-vous</a>
+      </td>
+
+      <td> - - - -</td>
+
+      
+
+    </tr>
+
+    {% empty %}
+
+    <tr>
+
+      <td colspan="6">Aucun patient trouvé.</td>
+
+    </tr>
+
+    {% endfor %}
+
+  </tbody>
+
+</table>
