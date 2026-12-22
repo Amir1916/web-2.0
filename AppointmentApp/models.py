@@ -2,6 +2,7 @@ from django.db import models
 from AccountApp.models import Doctor, Patient
 from django.utils import timezone
 from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator
 
 
 class Appointment(models.Model):
@@ -13,7 +14,8 @@ class Appointment(models.Model):
     reason = models.TextField()
     prescription = models.FileField(
         blank=True,
-        upload_to='prescriptions/'
+        upload_to='prescriptions/',
+        validators=[FileExtensionValidator(['pdf'])]
     )
     status = models.CharField(
         max_length=10,
@@ -31,6 +33,9 @@ class Appointment(models.Model):
         Patient, on_delete=models.CASCADE, related_name='appointments'
     )
     def clean(self):
+        # date vide : le champ affiche déjà "obligatoire", rien à comparer
+        if not self.appointment_date:
+            return
         modified_date =self._state.adding or not (
             Appointment.objects.filter(
                 pk=self.pk,appointment_date=self.appointment_date
@@ -49,5 +54,5 @@ class Appointment(models.Model):
             )
         ]
     def __str__(self):
-        return f"le rdv est pour la raison {self.reason}"
+        return f"{self.patient} avec {self.doctor} le {timezone.localtime(self.appointment_date):%d/%m/%Y %H:%M}"
     

@@ -1,6 +1,6 @@
 from django.http import HttpResponse,Http404
 from django.shortcuts import render, get_object_or_404
-from .models import Speciality, Patient
+from .models import Speciality, Patient, Doctor
 from AppointmentApp.models import Appointment
 from AppointmentApp.forms import AppointmentForm
 from django.views.generic import ListView,CreateView,UpdateView,DeleteView
@@ -29,6 +29,27 @@ def detailSpeciality(req,id):
     return render(req,"accounts/detail_speciality.html",{"spec":speciality,"doctors":liste_doc})
 
 
+# Partie IV : version fonction (gardée pour comparer avec ListMedecinView)
+def ListMedecin(request):
+    context={'doctors':Doctor.objects.order_by('username')}
+    return render(request,'accounts/liste_medecins.html',context)
+
+# Partie V : la même page avec ListView
+class ListMedecinView(ListView):
+    model=Doctor
+    template_name='accounts/liste_medecins.html'
+    context_object_name='doctors'
+    ordering=['username']
+
+def DetailMedecin(request,id):
+    try:
+        doctor=Doctor.objects.get(pk=id)
+    except Doctor.DoesNotExist:
+        raise Http404("Ce médecin n'existe pas")
+    rdvs=doctor.appointments.select_related('patient')
+    return render(request,'accounts/detail_medecin.html',{'doctor':doctor,'rdvs':rdvs})
+
+
 class ListPatientsView(ListView):
     model=Patient
     template_name='accounts/liste_patients.html'
@@ -49,7 +70,8 @@ class MesRdvs(ListView):
 
 
 class updateRdvView(UpdateView):
-    model=Appointment
+    # un rdv confirmé ou annulé n'est plus modifiable : 404
+    queryset=Appointment.objects.filter(status=Appointment.Status.PENDING)
     form_class=AppointmentForm
     template_name='accounts/rdv_patient_form.html'
     def get_success_url(self):
@@ -59,5 +81,4 @@ class updateRdvView(UpdateView):
 class DeleteAppointment(DeleteView):
     model=Appointment
     template_name='accounts/confirm_rdv.html'
-    def get_success_url(self):
-        return reverse('listerendezvousByPatient', args=[self.object.patient_id])
+    success_url=reverse_lazy('listePatients')

@@ -10,3 +10,9 @@ class AppointmentForm(forms.ModelForm):
             'appointment_date': forms.DateTimeInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
             'reason': forms.Textarea(attrs={'rows': 3}
                                      )}
+
+
+# Prise de rendez-vous : comme AppointmentForm, avec le choix du médecin
+class PrendreRdvForm(AppointmentForm):
+    class Meta(AppointmentForm.Meta):
+        fields = ['doctor', 'appointment_date', 'reason']

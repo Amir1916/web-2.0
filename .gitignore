@@ -8,3 +8,7 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Base de données locale et fichiers envoyés
+*.sqlite3
+media/

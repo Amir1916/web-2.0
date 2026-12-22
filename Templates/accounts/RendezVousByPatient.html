@@ -10,6 +10,8 @@
 
       <th>#</th>
 
+      <th>Médecin</th>
+
       <th>Reason</th>
 
       <th>Date du rendez-vous</th>
@@ -34,13 +36,15 @@
 
       <td>{{d.id}}</td>
 
+      <td>{{ d.doctor.username }}</td>
+
       <td>{{ d.reason }}</td>
 
-      <td>{{ d.appointment_date }}</td>
+      <td>{{ d.appointment_date|date:"d/m/Y H:i" }}</td>
 
-      <td>{{ d.status }}</td>
+      <td>{{ d.get_status_display }}</td>
 
-      <td>{{ d.duration_minutes }}</td>
+      <td>{{ d.duration_minutes }} min</td>
 
       <td>
         {% if d.status == 'PENDING' %}
@@ -48,7 +52,12 @@
         {% else %}
             <span>Non modifiable</span>
         {% endif %}
+          <a href="{% url 'detail_rdv' patient.pk d.pk %}">Détails</a>
           <a href="{% url 'deleteRendezvousByPatient' d.id %}">delete RDV </a>
+          <form method="post" action="{% url 'annuler_rdv' patient.pk d.pk %}">
+            {% csrf_token %}
+            <button type="submit" {% if d.status == 'CANCELLED' %}disabled{% endif %}>Annuler</button>
+          </form>
       </td>
 
       
@@ -59,7 +68,7 @@
 
     <tr>
 
-      <td colspan="6">Aucun rendez-vous trouvé pour ce patient.</td>
+      <td colspan="7">Aucun rendez-vous trouvé pour ce patient.</td>
 
     </tr>
 
@@ -68,3 +77,5 @@
   </tbody>
 
 </table>
+<a href="{% url 'prendre_rdv' patient.pk %}">Prendre un rendez-vous</a>
+<a href="{% url 'listePatients' %}">Retour à la liste des patients</a>
